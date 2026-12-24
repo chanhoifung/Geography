@@ -1,0 +1,1514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>World Geography — The Smash-It Guide</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Google Fonts: Fredoka (fun CGP-like headings) & Inter (crisp body text) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Fredoka', 'sans-serif'],
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            cgpYellow: '#FFE033',
+            cgpPink: '#FF4F8B',
+            cgpBlue: '#2563EB',
+            cgpTeal: '#0D9488',
+            cgpPurple: '#7C3AED',
+          },
+          boxShadow: {
+            'comic': '4px 4px 0px 0px rgba(15, 23, 42, 1)',
+            'comic-sm': '2px 2px 0px 0px rgba(15, 23, 42, 1)',
+            'comic-dark': '4px 4px 0px 0px rgba(248, 250, 252, 0.25)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    h1, h2, h3, .font-display {
+      font-family: 'Fredoka', sans-serif;
+    }
+    .comic-border {
+      border: 2.5px solid #0f172a;
+    }
+    .dark .comic-border {
+      border: 2.5px solid #334155;
+    }
+    .card-lift {
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .card-lift:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0px 0px rgba(15, 23, 42, 1);
+    }
+    .dark .card-lift:hover {
+      box-shadow: 6px 6px 0px 0px rgba(248, 250, 252, 0.25);
+    }
+    .btn-pop:active {
+      transform: translate(2px, 2px);
+      box-shadow: 0px 0px 0px 0px rgba(15, 23, 42, 1);
+    }
+    /* Flip card styles */
+    .perspective {
+      perspective: 1000px;
+    }
+    .flip-inner {
+      transition: transform 0.55s;
+      transform-style: preserve-3d;
+    }
+    .flipped .flip-inner {
+      transform: rotateY(180deg);
+    }
+    .flip-front, .flip-back {
+      backface-visibility: hidden;
+    }
+    .flip-back {
+      transform: rotateY(180deg);
+    }
+    /* Subtle background dot pattern */
+    .dot-bg {
+      background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+    .dark .dot-bg {
+      background-image: radial-gradient(#1e293b 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+  </style>
+</head>
+<body class="bg-amber-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 dot-bg min-h-screen flex flex-col">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-40 bg-cgpYellow dark:bg-slate-900 border-b-4 border-slate-900 dark:border-slate-700 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Logo -->
+      <div class="flex items-center gap-3 cursor-pointer" onclick="switchView('dashboard')">
+        <div class="w-11 h-11 rounded-xl bg-slate-900 dark:bg-cgpYellow text-cgpYellow dark:text-slate-900 flex items-center justify-center font-display font-bold text-xl shadow-comic-sm">
+          🌍
+        </div>
+        <div>
+          <div class="font-display font-bold text-xl leading-none tracking-tight">World Geography</div>
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-cgpYellow">The Smash-It Explorer Guide</div>
+        </div>
+      </div>
+
+      <!-- Score & Actions -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div class="bg-white dark:bg-slate-800 comic-border rounded-xl px-3 py-1.5 flex items-center gap-2 shadow-comic-sm text-sm font-bold">
+          <span>🏆 XP:</span>
+          <span id="xp-display" class="text-cgpBlue dark:text-cgpYellow">0</span>
+        </div>
+
+        <button onclick="switchView('flashcards')" class="btn-pop bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 comic-border rounded-xl px-3 py-1.5 shadow-comic-sm text-sm font-bold flex items-center gap-1.5">
+          <span>🃏</span> <span class="hidden sm:inline">Flashcards</span>
+        </button>
+
+        <button onclick="switchView('mock-exam')" class="btn-pop bg-cgpPink hover:bg-pink-500 text-white comic-border rounded-xl px-3 py-1.5 shadow-comic-sm text-sm font-bold flex items-center gap-1.5">
+          <span>📝</span> <span class="hidden sm:inline">Challenges</span>
+        </button>
+
+        <button onclick="toggleDarkMode()" aria-label="Toggle dark mode" class="btn-pop bg-slate-900 dark:bg-white text-white dark:text-slate-900 comic-border rounded-xl px-3 py-1.5 shadow-comic-sm text-sm font-bold">
+          <span id="theme-icon">🌙</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 sm:py-8">
+
+    <!-- Toast / Message Box (No alert() ever!) -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300">
+      <div id="toast-content" class="bg-slate-900 text-white comic-border rounded-2xl px-5 py-3 shadow-comic font-semibold text-sm flex items-center gap-2">
+        <span id="toast-icon">✨</span>
+        <span id="toast-text">Nice work!</span>
+      </div>
+    </div>
+
+    <!-- VIEW: DASHBOARD -->
+    <section id="view-dashboard" class="space-y-8">
+      <!-- Hero Banner -->
+      <div class="bg-gradient-to-r from-cgpBlue via-indigo-600 to-cgpPurple text-white comic-border rounded-3xl p-6 sm:p-8 shadow-comic relative overflow-hidden">
+        <div class="relative z-10 max-w-2xl">
+          <span class="inline-block bg-cgpYellow text-slate-900 font-display font-bold text-xs uppercase tracking-wider px-3 py-1 rounded-full comic-border mb-3">
+            Zero Boring Textbooks Allowed
+          </span>
+          <h1 class="text-3xl sm:text-5xl font-display font-bold leading-tight mb-3">
+            Don't let Geography leave you... <span class="text-cgpYellow underline decoration-4">lost!</span>
+          </h1>
+          <p class="text-indigo-100 text-base sm:text-lg mb-5">
+            Bite-sized visual guides, hand-crafted diagrams, terrible puns, and quick-fire quizzes to help you explore how our planet works.
+          </p>
+          <div class="flex flex-wrap gap-3">
+            <button onclick="openTopic('tectonics')" class="btn-pop bg-cgpYellow hover:bg-yellow-300 text-slate-900 comic-border rounded-2xl px-5 py-3 font-display font-bold shadow-comic-sm text-base">
+              🚀 Start Exploring
+            </button>
+            <button onclick="startQuiz('all')" class="btn-pop bg-white hover:bg-slate-100 text-slate-900 comic-border rounded-2xl px-5 py-3 font-display font-bold shadow-comic-sm text-base">
+              ⚡ Mixed Quick Quiz
+            </button>
+            <button onclick="switchView('mock-exam')" class="btn-pop bg-cgpPink hover:bg-pink-500 text-white comic-border rounded-2xl px-5 py-3 font-display font-bold shadow-comic-sm text-base">
+              📝 Big Challenges
+            </button>
+          </div>
+        </div>
+        <!-- Decorative SVG Globe -->
+        <svg class="hidden md:block absolute -right-8 -bottom-10 w-64 h-64 opacity-20" viewBox="0 0 200 200" fill="none">
+          <circle cx="100" cy="100" r="90" stroke="white" stroke-width="8"/>
+          <ellipse cx="100" cy="100" rx="45" ry="90" stroke="white" stroke-width="6"/>
+          <line x1="10" y1="100" x2="190" y2="100" stroke="white" stroke-width="6"/>
+          <line x1="25" y1="55" x2="175" y2="55" stroke="white" stroke-width="5"/>
+          <line x1="25" y1="145" x2="175" y2="145" stroke="white" stroke-width="5"/>
+        </svg>
+      </div>
+
+      <!-- Daily Bad Joke Box -->
+      <div class="bg-pink-100 dark:bg-pink-950/60 comic-border rounded-2xl p-4 sm:p-5 shadow-comic flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div class="flex items-start gap-3">
+          <div class="text-3xl">😂</div>
+          <div>
+            <div class="text-xs font-display font-bold uppercase tracking-wider text-cgpPink">Questionable Geography Joke</div>
+            <p id="joke-setup" class="font-semibold text-slate-900 dark:text-slate-100 mt-0.5">What did the tectonic plate say when it bumped into another plate?</p>
+            <p id="joke-punchline" class="text-sm font-bold text-cgpPink mt-1 hidden">"Sorry, my fault!"</p>
+          </div>
+        </div>
+        <div class="flex gap-2 shrink-0">
+          <button onclick="revealJoke()" id="reveal-joke-btn" class="btn-pop bg-cgpPink text-white comic-border rounded-xl px-4 py-2 text-sm font-bold shadow-comic-sm">
+            Reveal Answer
+          </button>
+          <button onclick="nextJoke()" class="btn-pop bg-white dark:bg-slate-800 comic-border rounded-xl px-3 py-2 text-sm font-bold shadow-comic-sm">
+            Next Joke
+          </button>
+        </div>
+      </div>
+
+      <!-- Topic Cards Grid -->
+      <div>
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-2xl sm:text-3xl font-display font-bold">Pick Your Topic</h2>
+          <span class="text-sm font-semibold text-slate-600 dark:text-slate-400">9 Core Planet Modules</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <!-- Topic 1: Plate Tectonics -->
+          <div onclick="openTopic('tectonics')" class="cursor-pointer bg-white dark:bg-slate-900 comic-border rounded-3xl p-6 shadow-comic card-lift flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <span class="w-14 h-14 rounded-2xl bg-orange-100 dark:bg-orange-900/40 comic-border flex items-center justify-center text-3xl">🌋</span>
+                <span class="bg-orange-200 dark:bg-orange-900 text-orange-900 dark:text-orange-100 text-xs font-bold px-3 py-1 rounded-full">Physical Geo</span>
+              </div>
+              <h3 class="text-2xl font-display font-bold mb-2">Plate Tectonics</h3>
+              <p class="text-slate-600 dark:text-slate-400 text-sm leading-relaxed mb-4">
+                Plate boundaries, earthquakes, volcanoes, and why living next to lava is rarely a great idea.
+              </p>
+            </div>
+            <div class="flex items-center justify-between pt-3 border-t-2 border-dashed border-slate-200 dark:border-slate-700">
+              <span class="text-xs font-bold text-slate-500">Notes + Diagram + Quiz</span>
+              <span class="font-display font-bold text-orange-600 dark:text-orange-400">Open →</span>
+            </div>
+          </div>
+
+          <!-- Topic 2: Rivers & Coasts -->
+          <div onclick="openTopic('rivers')" class="cursor-pointer bg-white dark:bg-slate-900 comic-border rounded-3xl p-6 shadow-comic card-lift flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <span class="w-14 h-14 rounded-2xl bg-cyan-100 dark:bg-cyan-900/40 comic-border flex items-center justify-center text-3xl">🌊</span>
+                <span class="bg-cyan-200 dark:bg-cyan-900 text-cyan-900 dark:text-cyan-100 text-xs font-bold px-3 py-1 rounded-full">Physical Geo</span>
+              </div>
+              <h3 class="text-2xl font-display font-bold mb-2">Rivers & Erosion</h3>
+              <p class="text-slate-600 dark:text-slate-400 text-sm leading-relaxed mb-4">
+                Meanders, oxbow lakes, and the 4 types of erosion that slowly chew away the landscape.
+              </p>
+            </div>
+            <div class="flex items-center justify-between pt-3 border-t-2 border-dashed border-slate-200 dark:border-slate-700">
+              <span class="text-xs font-bold text-slate-500">Notes + Diagram + Quiz</span>
+              <span class="font-display font-bold text-cyan-600 dark:text-cyan-400">Open →</span>
+            </div>
+          </div>
+
+          <!-- Topic 3: Population & Urbanisation -->
+          <div onclick="openTopic('population')" class="cursor-pointer bg-white dark:bg-slate-900 comic-border rounded-3xl p-6 shadow-comic card-lift flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <span class="w-14 h-14 rounded-2xl bg-emerald-100 dark:bg-emerald-900/40 comic-border flex items-center justify-center text-3xl">🏙️</span>
+                <span class="bg-emerald-200 dark:bg-emerald-900 text-emerald-900 dark:text-emerald-100 text-xs font-bold px-3 py-1 rounded-full">Human Geo</span>
+              </div>
+              <h3 class="text-2xl font-display font-bold mb-2">Population & Cities</h3>
+              <p class="text-slate-600 dark:text-slate-400 text-sm leading-relaxed mb-4">
+                Demographic Transition Model (DTM), push & pull factors, and booming megacities.
+              </p>
+            </div>
+            <div class="flex items-center justify-between pt-3 border-t-2 border-dashed border-slate-200 dark:border-slate-700">
+              <span class="text-xs font-bold text-slate-500">Notes + Diagram + Quiz</span>
+              <span class="font-display font-bold text-emerald-600 dark:text-emerald-400">Open →</span>
+            </div>
+          </div>
+
+          <!-- Topic 4: Coasts -->
+          <div onclick="openTopic('coasts')" class="cursor-pointer bg-white dark:bg-slate-900 comic-border rounded-3xl p-6 shadow-comic card-lift flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <span class="w-14 h-14 rounded-2xl bg-blue-100 dark:bg-blue-900/40 comic-border flex items-center justify-center text-3xl">🏖️</span>
+                <span class="bg-blue-200 dark:bg-blue-900 text-blue-900 dark:text-blue-100 text-xs font-bold px-3 py-1 rounded-full">Physical Geo</span>
+              </div>
+              <h3 class="text-2xl font-display font-bold mb-2">Coasts</h3>
+              <p class="text-slate-600 dark:text-slate-400 text-sm leading-relaxed mb-4">
+                Waves, longshore drift, headlands & bays, and how we stop beaches from vanishing.
+              </p>
+            </div>
+            <div class="flex items-center justify-between pt-3 border-t-2 border-dashed border-slate-200 dark:border-slate-700">
+              <span class="text-xs font-bold text-slate-500">Notes + Diagram + Quiz</span>
+              <span class="font-display font-bold text-blue-600 dark:text-blue-400">Open →</span>
+            </div>
+          </div>
+
+          <!-- Topic 5: Weather & Climate -->
+          <div onclick="openTopic('weather')" class="cursor-pointer bg-white dark:bg-slate-900 comic-border rounded-3xl p-6 shadow-comic card-lift flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <span class="w-14 h-14 rounded-2xl bg-sky-100 dark:bg-sky-900/40 comic-border flex items-center justify-center text-3xl">🌦️</span>
+                <span class="bg-sky-200 dark:bg-sky-900 text-sky-900 dark:text-sky-100 text-xs font-bold px-3 py-1 rounded-full">Physical Geo</span>
+              </div>
+              <h3 class="text-2xl font-display font-bold mb-2">Weather & Climate</h3>
+              <p class="text-slate-600 dark:text-slate-400 text-sm leading-relaxed mb-4">
+                Stevenson screens, rainfall types, air pressure, and why it always rains on picnics.
+              </p>
+            </div>
+            <div class="flex items-center justify-between pt-3 border-t-2 border-dashed border-slate-200 dark:border-slate-700">
+              <span class="text-xs font-bold text-slate-500">Notes + Diagram + Quiz</span>
+              <span class="font-display font-bold text-sky-600 dark:text-sky-400">Open →</span>
+            </div>
+          </div>
+
+          <!-- Topic 6: Ecosystems -->
+          <div onclick="openTopic('ecosystems')" class="cursor-pointer bg-white dark:bg-slate-900 comic-border rounded-3xl p-6 shadow-comic card-lift flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <span class="w-14 h-14 rounded-2xl bg-lime-100 dark:bg-lime-900/40 comic-border flex items-center justify-center text-3xl">🌴</span>
+                <span class="bg-lime-200 dark:bg-lime-900 text-lime-900 dark:text-lime-100 text-xs font-bold px-3 py-1 rounded-full">Physical Geo</span>
+              </div>
+              <h3 class="text-2xl font-display font-bold mb-2">Ecosystems</h3>
+              <p class="text-slate-600 dark:text-slate-400 text-sm leading-relaxed mb-4">
+                Tropical rainforests, hot deserts, adaptations, and the battle against deforestation.
+              </p>
+            </div>
+            <div class="flex items-center justify-between pt-3 border-t-2 border-dashed border-slate-200 dark:border-slate-700">
+              <span class="text-xs font-bold text-slate-500">Notes + Diagram + Quiz</span>
+              <span class="font-display font-bold text-lime-600 dark:text-lime-400">Open →</span>
+            </div>
+          </div>
+
+          <!-- Topic 7: Development & Industry -->
+          <div onclick="openTopic('development')" class="cursor-pointer bg-white dark:bg-slate-900 comic-border rounded-3xl p-6 shadow-comic card-lift flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <span class="w-14 h-14 rounded-2xl bg-purple-100 dark:bg-purple-900/40 comic-border flex items-center justify-center text-3xl">🏭</span>
+                <span class="bg-purple-200 dark:bg-purple-900 text-purple-900 dark:text-purple-100 text-xs font-bold px-3 py-1 rounded-full">Human Geo</span>
+              </div>
+              <h3 class="text-2xl font-display font-bold mb-2">Development & Industry</h3>
+              <p class="text-slate-600 dark:text-slate-400 text-sm leading-relaxed mb-4">
+                HDI, GDP, employment sectors (Primary to Quaternary), and TNCs.
+              </p>
+            </div>
+            <div class="flex items-center justify-between pt-3 border-t-2 border-dashed border-slate-200 dark:border-slate-700">
+              <span class="text-xs font-bold text-slate-500">Notes + Diagram + Quiz</span>
+              <span class="font-display font-bold text-purple-600 dark:text-purple-400">Open →</span>
+            </div>
+          </div>
+
+          <!-- Topic 8: Tourism & Energy -->
+          <div onclick="openTopic('tourism')" class="cursor-pointer bg-white dark:bg-slate-900 comic-border rounded-3xl p-6 shadow-comic card-lift flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <span class="w-14 h-14 rounded-2xl bg-amber-100 dark:bg-amber-900/40 comic-border flex items-center justify-center text-3xl">✈️</span>
+                <span class="bg-amber-200 dark:bg-amber-900 text-amber-900 dark:text-amber-100 text-xs font-bold px-3 py-1 rounded-full">Human Geo</span>
+              </div>
+              <h3 class="text-2xl font-display font-bold mb-2">Tourism & Energy</h3>
+              <p class="text-slate-600 dark:text-slate-400 text-sm leading-relaxed mb-4">
+                Butler's Tourist Area Life Cycle, ecotourism, fossil fuels vs renewables.
+              </p>
+            </div>
+            <div class="flex items-center justify-between pt-3 border-t-2 border-dashed border-slate-200 dark:border-slate-700">
+              <span class="text-xs font-bold text-slate-500">Notes + Diagram + Quiz</span>
+              <span class="font-display font-bold text-amber-600 dark:text-amber-400">Open →</span>
+            </div>
+          </div>
+
+          <!-- Topic 9: Fieldwork Skills -->
+          <div onclick="openTopic('fieldwork')" class="cursor-pointer bg-white dark:bg-slate-900 comic-border rounded-3xl p-6 shadow-comic card-lift flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <span class="w-14 h-14 rounded-2xl bg-rose-100 dark:bg-rose-900/40 comic-border flex items-center justify-center text-3xl">🧭</span>
+                <span class="bg-rose-200 dark:bg-rose-900 text-rose-900 dark:text-rose-100 text-xs font-bold px-3 py-1 rounded-full">Practical Skills</span>
+              </div>
+              <h3 class="text-2xl font-display font-bold mb-2">Fieldwork Skills</h3>
+              <p class="text-slate-600 dark:text-slate-400 text-sm leading-relaxed mb-4">
+                Sampling methods, questionnaires, risk assessments & evaluating your data.
+              </p>
+            </div>
+            <div class="flex items-center justify-between pt-3 border-t-2 border-dashed border-slate-200 dark:border-slate-700">
+              <span class="text-xs font-bold text-slate-500">Notes + Diagram + Quiz</span>
+              <span class="font-display font-bold text-rose-600 dark:text-rose-400">Open →</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Progress Summary Strip -->
+      <div class="bg-white dark:bg-slate-900 comic-border rounded-2xl p-5 shadow-comic flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-cgpYellow comic-border flex items-center justify-center text-xl">📊</div>
+          <div>
+            <div class="font-display font-bold text-lg">Your Explorer Progress</div>
+            <div class="text-sm text-slate-500 dark:text-slate-400" id="progress-label">Complete quizzes to earn XP and unlock mastery!</div>
+          </div>
+        </div>
+        <div class="w-full sm:w-64 bg-slate-200 dark:bg-slate-800 rounded-full h-4 comic-border overflow-hidden">
+          <div id="progress-bar" class="bg-cgpTeal h-full transition-all duration-500" style="width: 10%;"></div>
+        </div>
+      </div>
+
+      <!-- Coverage Notice -->
+      <div class="bg-emerald-50 dark:bg-emerald-950/40 comic-border rounded-2xl p-5 shadow-comic">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h3 class="font-display font-bold text-lg">📋 Guide Coverage</h3>
+          <span class="text-xs font-bold bg-emerald-400 text-slate-900 px-3 py-1 rounded-full comic-border">Full Guide (9 of 9 Topics Complete!)</span>
+        </div>
+        <div class="flex flex-wrap gap-2 text-xs font-bold">
+          <span class="bg-emerald-200 text-emerald-900 px-3 py-1 rounded-full">✅ Plate Tectonics</span>
+          <span class="bg-emerald-200 text-emerald-900 px-3 py-1 rounded-full">✅ Rivers & Erosion</span>
+          <span class="bg-emerald-200 text-emerald-900 px-3 py-1 rounded-full">✅ Population & Cities</span>
+          <span class="bg-emerald-200 text-emerald-900 px-3 py-1 rounded-full">✅ Coasts</span>
+          <span class="bg-emerald-200 text-emerald-900 px-3 py-1 rounded-full">✅ Weather & Climate</span>
+          <span class="bg-emerald-200 text-emerald-900 px-3 py-1 rounded-full">✅ Ecosystems</span>
+          <span class="bg-emerald-200 text-emerald-900 px-3 py-1 rounded-full">✅ Development & Industry</span>
+          <span class="bg-emerald-200 text-emerald-900 px-3 py-1 rounded-full">✅ Tourism & Energy</span>
+          <span class="bg-emerald-200 text-emerald-900 px-3 py-1 rounded-full">✅ Fieldwork Skills</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW: TOPIC DETAIL -->
+    <section id="view-topic" class="hidden space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <button onclick="switchView('dashboard')" class="btn-pop bg-white dark:bg-slate-800 comic-border rounded-xl px-4 py-2 font-bold shadow-comic-sm text-sm">
+          ← Back to Topics
+        </button>
+        <button onclick="startQuiz(currentTopicId)" class="btn-pop bg-cgpTeal hover:bg-teal-600 text-white comic-border rounded-xl px-4 py-2 font-display font-bold shadow-comic-sm text-sm">
+          🎯 Quiz This Topic
+        </button>
+      </div>
+      <div id="topic-content" class="space-y-6"></div>
+    </section>
+
+    <!-- VIEW: QUIZ -->
+    <section id="view-quiz" class="hidden max-w-3xl mx-auto space-y-6">
+      <div class="flex items-center justify-between">
+        <button onclick="switchView('dashboard')" class="btn-pop bg-white dark:bg-slate-800 comic-border rounded-xl px-4 py-2 font-bold shadow-comic-sm text-sm">
+          ← Back
+        </button>
+        <span id="quiz-topic-badge" class="bg-cgpYellow text-slate-900 comic-border rounded-xl px-3 py-1 text-xs font-bold uppercase">Mixed</span>
+        <div class="text-sm font-bold text-slate-600 dark:text-slate-300">
+          Q <span id="quiz-q-num">1</span> / <span id="quiz-q-total">6</span>
+        </div>
+      </div>
+
+      <div id="quiz-card" class="bg-white dark:bg-slate-900 comic-border rounded-3xl p-6 sm:p-8 shadow-comic space-y-6">
+        <h2 id="quiz-question" class="text-2xl font-display font-bold leading-snug">Question goes here</h2>
+        <div id="quiz-options" class="grid grid-cols-1 gap-3"></div>
+        <div id="quiz-feedback" class="hidden">
+          <div id="feedback-title" class="font-display font-bold text-lg mb-1"></div>
+          <p id="feedback-text" class="text-sm font-medium"></p>
+        </div>
+        <div class="flex justify-end">
+          <button id="quiz-next-btn" onclick="nextQuestion()" class="hidden btn-pop bg-cgpBlue text-white comic-border rounded-xl px-6 py-3 font-display font-bold shadow-comic-sm">
+            Next Question →
+          </button>
+        </div>
+      </div>
+
+      <div id="quiz-results" class="hidden bg-white dark:bg-slate-900 comic-border rounded-3xl p-8 shadow-comic text-center space-y-4">
+        <div id="results-emoji" class="text-6xl">🎉</div>
+        <h2 class="text-3xl font-display font-bold">You scored <span id="results-score">0</span> / <span id="results-total">0</span>!</h2>
+        <p id="results-comment" class="text-slate-600 dark:text-slate-300 max-w-md mx-auto"></p>
+        <div class="flex justify-center gap-3 pt-2">
+          <button onclick="startQuiz(currentQuizTopic)" class="btn-pop bg-cgpYellow text-slate-900 comic-border rounded-xl px-5 py-3 font-display font-bold shadow-comic-sm">
+            🔁 Try Again
+          </button>
+          <button onclick="switchView('dashboard')" class="btn-pop bg-cgpBlue text-white comic-border rounded-xl px-5 py-3 font-display font-bold shadow-comic-sm">
+            🏠 Back to Topics
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW: FLASHCARDS -->
+    <section id="view-flashcards" class="hidden max-w-2xl mx-auto space-y-6">
+      <div class="flex items-center justify-between">
+        <button onclick="switchView('dashboard')" class="btn-pop bg-white dark:bg-slate-800 comic-border rounded-xl px-4 py-2 font-bold shadow-comic-sm text-sm">
+          ← Back
+        </button>
+        <div class="font-display font-bold text-lg">Key Term Flashcards</div>
+        <div class="text-sm font-bold text-slate-500" id="fc-counter">1 / 6</div>
+      </div>
+
+      <p class="text-center text-sm text-slate-600 dark:text-slate-400">Tap the card to flip between the term and the CGP-style definition!</p>
+
+      <!-- Flip Card -->
+      <div class="perspective w-full h-72 cursor-pointer" id="flashcard-el" onclick="flipCard()">
+        <div class="flip-inner relative w-full h-full">
+          <!-- Front -->
+          <div class="flip-front absolute inset-0 bg-cgpYellow text-slate-900 comic-border rounded-3xl shadow-comic p-8 flex flex-col items-center justify-center text-center">
+            <span id="fc-category" class="text-xs font-bold uppercase tracking-wider bg-white px-3 py-1 rounded-full comic-border mb-4">Rivers</span>
+            <h3 id="fc-term" class="text-3xl sm:text-4xl font-display font-bold">Hydraulic Action</h3>
+            <span class="mt-6 text-xs font-bold opacity-75">Tap to flip ↺</span>
+          </div>
+          <!-- Back -->
+          <div class="flip-back absolute inset-0 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 comic-border rounded-3xl shadow-comic p-8 flex flex-col items-center justify-center text-center">
+            <span class="text-xs font-bold uppercase tracking-wider text-cgpPink mb-3">Meaning</span>
+            <p id="fc-def" class="text-lg sm:text-xl font-semibold leading-relaxed">The sheer force of water slamming into cracks in the river bank, trapping air and blasting the rock apart.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-center gap-4">
+        <button onclick="prevCard()" class="btn-pop bg-white dark:bg-slate-800 comic-border rounded-xl px-5 py-3 font-display font-bold shadow-comic-sm">
+          ← Prev
+        </button>
+        <button onclick="nextCard()" class="btn-pop bg-cgpBlue text-white comic-border rounded-xl px-5 py-3 font-display font-bold shadow-comic-sm">
+          Next →
+        </button>
+      </div>
+    </section>
+
+    <!-- VIEW: MOCK EXAM QUESTIONS -->
+    <section id="view-mock-exam" class="hidden max-w-4xl mx-auto space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <button onclick="switchView('dashboard')" class="btn-pop bg-white dark:bg-slate-800 comic-border rounded-xl px-4 py-2 font-bold shadow-comic-sm text-sm">
+          ← Back to Topics
+        </button>
+        <span class="bg-cgpYellow text-slate-900 comic-border rounded-xl px-4 py-1.5 font-display font-bold shadow-comic-sm text-sm">
+          Total: 20 Points • Deep-Dive Challenges
+        </span>
+      </div>
+
+      <div class="bg-gradient-to-r from-cgpPink to-orange-500 text-white comic-border rounded-3xl p-6 shadow-comic">
+        <h1 class="text-3xl font-display font-bold mb-1">Big Challenge Questions 📝</h1>
+        <p class="text-pink-50 text-sm sm:text-base">
+          Tackle these structured geography challenges. Write your answer in the box, check the answer guide, and see how you did!
+        </p>
+      </div>
+
+      <div id="mock-exam-container" class="space-y-6">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="mt-12 border-t-4 border-slate-900 dark:border-slate-800 bg-white dark:bg-slate-900 py-5 px-4 text-center text-sm font-semibold text-slate-600 dark:text-slate-400">
+    Built for curious explorers • Remember: real-world examples & stats bring every answer to life! 🌍
+  </footer>
+
+  <!-- App Data & Logic -->
+  <script>
+    // ---------- DATA ----------
+    const jokes = [
+      {
+        setup: "What did the tectonic plate say when it bumped into another plate?",
+        punchline: "“Sorry, my fault!”"
+      },
+      {
+        setup: "Why was the sedimentary rock always so popular at parties?",
+        punchline: "Because it was really down to earth... and had lots of layers."
+      },
+      {
+        setup: "What is a river's favourite type of music?",
+        punchline: "Stream-ing hits! (Okay, that one was pretty erosion-al.)"
+      },
+      {
+        setup: "Why did the geographer break up with the compass?",
+        punchline: "Because it kept pointing in different directions."
+      },
+      {
+        setup: "What did the volcano say to the earthquake?",
+        punchline: "“I lava you, even when you shake things up!”"
+      }
+    ];
+
+    const topicsData = {
+      tectonics: {
+        title: "Plate Tectonics",
+        subtitle: "Earthquakes, volcanoes & the Earth's giant cracked eggshell",
+        accent: "bg-orange-500",
+        badge: "Physical Geography • Unit 1",
+        summary: "The Earth's crust is broken into massive slabs called tectonic plates. They sit on the hot, semi-molten mantle and move slowly thanks to convection currents. Where they meet, drama happens!",
+        mnemonic: {
+          title: "🧠 Easy Memory Trick",
+          text: "Destructive = Crash & Subduct (D for Destruction!). Constructive = Pull Apart & Build New Crust (C for Create!). Conservative = Slide Sideways & Shake."
+        },
+        diagram: `
+          <div class="bg-sky-50 dark:bg-slate-800 comic-border rounded-2xl p-4">
+            <div class="text-xs font-display font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-2">Diagram: Destructive Plate Boundary (Subduction)</div>
+            <svg viewBox="0 0 600 220" class="w-full h-auto rounded-xl bg-sky-100 dark:bg-slate-900 border-2 border-slate-900">
+              <!-- Sky & Ocean -->
+              <rect x="0" y="90" width="290" height="40" fill="#38bdf8" opacity="0.8"/>
+              <text x="20" y="115" font-size="13" font-weight="bold" fill="#0c4a6e">Ocean</text>
+              <!-- Oceanic Plate (subducting) -->
+              <path d="M0 130 L260 130 L370 215 L290 215 L230 160 L0 160 Z" fill="#475569" stroke="#0f172a" stroke-width="2"/>
+              <text x="15" y="150" font-size="12" font-weight="bold" fill="white">Oceanic Plate (Dense)</text>
+              <!-- Continental Plate -->
+              <path d="M260 130 L310 95 L380 80 L430 45 L470 95 L600 95 L600 175 L340 175 Z" fill="#a16207" stroke="#0f172a" stroke-width="2"/>
+              <text x="415" y="135" font-size="12" font-weight="bold" fill="white">Continental Plate</text>
+              <!-- Volcano -->
+              <path d="M405 68 L430 40 L455 68 Z" fill="#78350f" stroke="#0f172a" stroke-width="2"/>
+              <!-- Magma plume -->
+              <path d="M350 215 C370 160, 420 120, 430 45" stroke="#ef4444" stroke-width="8" fill="none" stroke-dasharray="6,4"/>
+              <circle cx="430" cy="36" r="10" fill="#f97316"/>
+              <text x="460" y="45" font-size="12" font-weight="bold" fill="#ef4444">Volcano / Magma</text>
+              <!-- Arrows -->
+              <line x1="80" y1="110" x2="150" y2="110" stroke="#0f172a" stroke-width="3" marker-end="url(#arrow)"/>
+              <line x1="560" y1="80" x2="500" y2="80" stroke="#0f172a" stroke-width="3"/>
+              <text x="275" y="195" font-size="11" font-weight="bold" fill="#f97316">Subduction Zone</text>
+              <defs>
+                <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+                  <path d="M0,0 L0,6 L9,3 z" fill="#0f172a"/>
+                </marker>
+              </defs>
+            </svg>
+          </div>
+        `,
+        cards: [
+          {
+            title: "Destructive Boundary",
+            color: "border-orange-500",
+            body: "Plates move <strong>towards</strong> each other. The denser oceanic plate sinks (subducts) under the lighter continental plate, melts, and forms volcanoes + deep earthquakes."
+          },
+          {
+            title: "Constructive Boundary",
+            color: "border-amber-500",
+            body: "Plates move <strong>apart</strong>. Magma rises to fill the gap and cools into new crust (e.g., Mid-Atlantic Ridge). Shield volcanoes form here with runny lava."
+          },
+          {
+            title: "Conservative Boundary",
+            color: "border-red-500",
+            body: "Plates slide <strong>past</strong> each other (e.g., San Andreas Fault). No volcanoes! Just lots of built-up friction released as violent earthquakes."
+          }
+        ],
+        examTip: "Don't just say 'plates crash'. Examiners LOVE keywords like 'denser oceanic plate', 'subduction zone', 'friction', and 'seismic waves'!"
+      },
+
+      rivers: {
+        title: "Rivers & Erosion",
+        subtitle: "How water sculpts valleys, meanders & oxbow lakes",
+        accent: "bg-cyan-500",
+        badge: "Physical Geography • Unit 2",
+        summary: "Rivers start in the steep upper course, wind lazily through the middle course, and spread out wide in the lower course. As they flow, they erode, transport, and deposit sediment.",
+        mnemonic: {
+          title: "🧠 The 4 Types of Erosion (H-A-A-S)",
+          text: "Hydraulic action (water blasts cracks), Abrasion (rocks scrape like sandpaper), Attrition (rocks smash into each other & get rounder), Solution (acidic water dissolves rock)."
+        },
+        diagram: `
+          <div class="bg-cyan-50 dark:bg-slate-800 comic-border rounded-2xl p-4">
+            <div class="text-xs font-display font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-2">Diagram: Inside a River Meander</div>
+            <svg viewBox="0 0 600 180" class="w-full h-auto rounded-xl bg-emerald-100 dark:bg-slate-900 border-2 border-slate-900">
+              <!-- River Curve -->
+              <path d="M 0 110 C 120 110, 150 25, 300 25 C 450 25, 480 110, 600 110" stroke="#0284c7" stroke-width="46" fill="none"/>
+              <path d="M 0 110 C 120 110, 150 25, 300 25 C 450 25, 480 110, 600 110" stroke="#38bdf8" stroke-width="34" fill="none" stroke-dasharray="12,8"/>
+              <!-- Labels -->
+              <rect x="200" y="130" width="200" height="36" rx="8" fill="#fef08a" stroke="#0f172a" stroke-width="2"/>
+              <text x="300" y="152" text-anchor="middle" font-size="12" font-weight="bold" fill="#0f172a">Inside Bend: Slow flow → Deposition (Slip-off slope)</text>
+              <rect x="380" y="8" width="205" height="36" rx="8" fill="#fecaca" stroke="#0f172a" stroke-width="2"/>
+              <text x="482" y="30" text-anchor="middle" font-size="12" font-weight="bold" fill="#991b1b">Outside Bend: Fast flow → Erosion (River cliff)</text>
+            </svg>
+          </div>
+        `,
+        cards: [
+          {
+            title: "Upper Course",
+            color: "border-cyan-500",
+            body: "Steep gradient, V-shaped valleys, interlocking spurs, and <strong>waterfalls</strong> formed when hard rock sits over soft rock."
+          },
+          {
+            title: "Middle Course",
+            color: "border-blue-500",
+            body: "Wider valley. Lateral (sideways) erosion creates wide bends called <strong>meanders</strong>. Fast flow on the outside bend erodes; slow flow on the inside deposits."
+          },
+          {
+            title: "Lower Course",
+            color: "border-indigo-500",
+            body: "Flat, wide floodplains, levees, and <strong>oxbow lakes</strong> where a meander neck gets cut off completely during a flood."
+          }
+        ],
+        examTip: "Always link speed to process: Fast water = MORE energy = EROSION. Slow water = LESS energy = DEPOSITION."
+      },
+
+      population: {
+        title: "Population & Cities",
+        subtitle: "DTM stages, migration & why megacities are booming",
+        accent: "bg-emerald-500",
+        badge: "Human Geography • Unit 3",
+        summary: "Human population has exploded past 8 billion. Geographers use the Demographic Transition Model (DTM) to show how birth rates and death rates change as a country develops.",
+        mnemonic: {
+          title: "🧠 Push vs Pull Factors",
+          text: "PUSH factors push you AWAY (bad things at home: war, drought, low wages). PULL factors pull you IN (good things abroad: better jobs, schools, healthcare)."
+        },
+        diagram: `
+          <div class="bg-emerald-50 dark:bg-slate-800 comic-border rounded-2xl p-4">
+            <div class="text-xs font-display font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-2">Diagram: Demographic Transition Model (Simplified)</div>
+            <svg viewBox="0 0 600 180" class="w-full h-auto rounded-xl bg-white dark:bg-slate-900 border-2 border-slate-900">
+              <!-- Axes -->
+              <line x1="40" y1="20" x2="40" y2="150" stroke="#0f172a" stroke-width="2"/>
+              <line x1="40" y1="150" x2="570" y2="150" stroke="#0f172a" stroke-width="2"/>
+              <!-- Birth Rate Line (Blue) -->
+              <path d="M 40 40 L 200 42 C 280 42, 340 95, 420 115 L 560 120" stroke="#2563eb" stroke-width="4" fill="none"/>
+              <!-- Death Rate Line (Red) -->
+              <path d="M 40 45 L 120 45 C 180 45, 220 105, 310 115 L 560 118" stroke="#dc2626" stroke-width="4" fill="none" stroke-dasharray="6,4"/>
+              <!-- Stage Labels -->
+              <text x="80" y="168" font-size="11" font-weight="bold" fill="#475569">Stage 1</text>
+              <text x="190" y="168" font-size="11" font-weight="bold" fill="#475569">Stage 2</text>
+              <text x="305" y="168" font-size="11" font-weight="bold" fill="#475569">Stage 3</text>
+              <text x="420" y="168" font-size="11" font-weight="bold" fill="#475569">Stage 4</text>
+              <text x="515" y="168" font-size="11" font-weight="bold" fill="#475569">Stage 5</text>
+              <!-- Legend -->
+              <text x="430" y="35" font-size="12" font-weight="bold" fill="#2563eb">— Birth Rate</text>
+              <text x="430" y="55" font-size="12" font-weight="bold" fill="#dc2626">-- Death Rate</text>
+            </svg>
+          </div>
+        `,
+        cards: [
+          {
+            title: "Natural Increase",
+            color: "border-emerald-500",
+            body: "Calculated as: <strong>Birth Rate − Death Rate</strong>. In Stage 2 of the DTM, death rates drop rapidly thanks to better medicine, causing huge population growth!"
+          },
+          {
+            title: "Ageing Population",
+            color: "border-teal-500",
+            body: "Common in high-income countries (Stage 4/5). More elderly people means higher healthcare costs and fewer working-age taxpayers."
+          },
+          {
+            title: "Urbanisation",
+            color: "border-green-500",
+            body: "The increasing % of people living in cities, driven by rural-to-urban migration. Creates opportunities (jobs) and challenges (squatter settlements, congestion)."
+          }
+        ],
+        examTip: "Never confuse 'urbanisation' (percentage living in cities going up) with 'urban sprawl' (cities spreading outwards into the countryside)."
+      },
+
+      coasts: {
+        title: "Coasts",
+        subtitle: "Waves, longshore drift, headlands & coastal defences",
+        accent: "bg-blue-600",
+        badge: "Physical Geography • Unit 4",
+        summary: "Coasts are constantly reshaped by waves. Destructive waves erode the shore (forming cliffs, caves, arches, stacks & stumps), while constructive waves deposit sand to build beaches and spits.",
+        mnemonic: {
+          title: "🧠 Cave → Arch → Stack → Stump",
+          text: "Crack opens into a Cave, breaks through into an Arch, the roof collapses leaving a Stack, and erosion wears it down to a tiny Stump!"
+        },
+        diagram: `
+          <div class="bg-blue-50 dark:bg-slate-800 comic-border rounded-2xl p-4">
+            <div class="text-xs font-display font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-2">Diagram: Longshore Drift (Zig-Zag Sand Transport)</div>
+            <svg viewBox="0 0 600 170" class="w-full h-auto rounded-xl bg-sky-100 dark:bg-slate-900 border-2 border-slate-900">
+              <!-- Beach -->
+              <rect x="0" y="95" width="600" height="75" fill="#fde68a" stroke="#0f172a" stroke-width="2"/>
+              <text x="16" y="155" font-size="12" font-weight="bold" fill="#78350f">Beach / Coastline</text>
+              <!-- Zig-zag swash & backwash -->
+              <polyline points="60,95 140,35 140,95 220,35 220,95 300,35 300,95 380,35 380,95 460,35 460,95" fill="none" stroke="#0284c7" stroke-width="4" stroke-dasharray="6,3"/>
+              <text x="70" y="25" font-size="12" font-weight="bold" fill="#0369a1">Swash (angle of prevailing wind) ↗</text>
+              <text x="330" y="25" font-size="12" font-weight="bold" fill="#dc2626">Backwash (straight down by gravity) ↓</text>
+              <line x1="80" y1="125" x2="500" y2="125" stroke="#0f172a" stroke-width="3"/>
+              <text x="200" y="118" font-size="12" font-weight="bold" fill="#0f172a">Direction of Longshore Drift →</text>
+            </svg>
+          </div>
+        `,
+        cards: [
+          {
+            title: "Constructive vs Destructive Waves",
+            color: "border-blue-500",
+            body: "<strong>Constructive:</strong> low energy, strong swash, builds beaches. <strong>Destructive:</strong> high energy, strong backwash, erodes cliffs."
+          },
+          {
+            title: "Spits & Bars",
+            color: "border-sky-500",
+            body: "When longshore drift hits a change in coastline direction, sand is deposited into the sea forming a <strong>spit</strong> (often curved by a secondary wind)."
+          },
+          {
+            title: "Hard vs Soft Engineering",
+            color: "border-indigo-500",
+            body: "<strong>Hard:</strong> Sea walls & groynes (strong, expensive, ugly). <strong>Soft:</strong> Beach nourishment & dune regeneration (natural, cheaper, needs upkeep)."
+          }
+        ],
+        examTip: "Always state that swash moves at the angle of the prevailing wind, while backwash returns straight down the beach due to gravity!"
+      },
+
+      weather: {
+        title: "Weather & Climate",
+        subtitle: "Measuring the sky, rainfall types & atmospheric pressure",
+        accent: "bg-sky-600",
+        badge: "Physical Geography • Unit 5",
+        summary: "Weather is the day-to-day state of the atmosphere; climate is the average weather over 30 years. Geographers measure it with specific instruments inside a white slatted box called a Stevenson screen.",
+        mnemonic: {
+          title: "🧠 High vs Low Pressure",
+          text: "HIGH pressure = dry & sunny (air sinks, no clouds form). LOW pressure = wet & windy (air rises, cools, condenses into rain)."
+        },
+        diagram: `
+          <div class="bg-sky-50 dark:bg-slate-800 comic-border rounded-2xl p-4">
+            <div class="text-xs font-display font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-2">Diagram: Relief (Orographic) Rainfall</div>
+            <svg viewBox="0 0 600 180" class="w-full h-auto rounded-xl bg-sky-100 dark:bg-slate-900 border-2 border-slate-900">
+              <!-- Sea & Mountain -->
+              <rect x="0" y="140" width="160" height="40" fill="#0284c7"/>
+              <path d="M140 180 L300 45 L460 180 Z" fill="#64748b" stroke="#0f172a" stroke-width="2"/>
+              <rect x="450" y="140" width="150" height="40" fill="#fde68a"/>
+              <!-- Cloud & Rain -->
+              <ellipse cx="260" cy="40" rx="55" ry="22" fill="#cbd5e1" stroke="#475569" stroke-width="2"/>
+              <line x1="230" y1="62" x2="220" y2="95" stroke="#0284c7" stroke-width="3"/>
+              <line x1="260" y1="62" x2="250" y2="95" stroke="#0284c7" stroke-width="3"/>
+              <line x1="290" y1="62" x2="280" y2="95" stroke="#0284c7" stroke-width="3"/>
+              <!-- Arrows & Labels -->
+              <text x="20" y="128" font-size="11" font-weight="bold" fill="#0c4a6e">Moist air rises ↗</text>
+              <text x="15" y="45" font-size="11" font-weight="bold" fill="#0369a1">Windward side (WET)</text>
+              <text x="415" y="90" font-size="11" font-weight="bold" fill="#b45309">Leeward side (Rain shadow)</text>
+            </svg>
+          </div>
+        `,
+        cards: [
+          {
+            title: "Weather Instruments",
+            color: "border-sky-500",
+            body: "<strong>Anemometer</strong> = wind speed. <strong>Barometer</strong> = air pressure. <strong>Hygrometer</strong> = humidity. <strong>Rain gauge</strong> = precipitation (mm)."
+          },
+          {
+            title: "Stevenson Screen",
+            color: "border-cyan-500",
+            body: "Painted <strong>white</strong> to reflect heat, <strong>slatted sides</strong> for airflow, raised <strong>1.2m off the ground</strong> to avoid ground heat."
+          },
+          {
+            title: "3 Types of Rainfall",
+            color: "border-blue-500",
+            body: "<strong>Convectional</strong> (hot sun heats ground), <strong>Relief</strong> (moist air pushed over mountains), and <strong>Frontal</strong> (warm air meets cold air)."
+          }
+        ],
+        examTip: "On climate graphs, ALWAYS read temperature from the LINE (left axis) and rainfall from the BARS (right axis)!"
+      },
+
+      ecosystems: {
+        title: "Ecosystems",
+        subtitle: "Tropical rainforests, hot deserts & plant adaptations",
+        accent: "bg-lime-600",
+        badge: "Physical Geography • Unit 6",
+        summary: "An ecosystem links living (biotic) and non-living (abiotic) parts. Two big stars are Tropical Rainforests (hot, wet all year on the Equator) and Hot Deserts (dry, extreme day/night temperatures).",
+        mnemonic: {
+          title: "🧠 Rainforest Layers (Top → Bottom)",
+          text: "Emergents (tallest giants), Canopy (dense roof, most wildlife), Under-canopy (shaded saplings), Shrub layer / Forest floor (dark & damp)."
+        },
+        diagram: `
+          <div class="bg-lime-50 dark:bg-slate-800 comic-border rounded-2xl p-4">
+            <div class="text-xs font-display font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-2">Diagram: Tropical Rainforest Layers</div>
+            <svg viewBox="0 0 600 180" class="w-full h-auto rounded-xl bg-emerald-50 dark:bg-slate-900 border-2 border-slate-900">
+              <rect x="0" y="145" width="600" height="35" fill="#78350f"/>
+              <!-- Emergents -->
+              <rect x="110" y="25" width="16" height="120" fill="#451a03"/>
+              <ellipse cx="118" cy="25" rx="48" ry="18" fill="#15803d"/>
+              <text x="180" y="30" font-size="12" font-weight="bold" fill="#14532d">Emergents (40–50m)</text>
+              <!-- Canopy -->
+              <rect x="260" y="55" width="14" height="90" fill="#451a03"/>
+              <ellipse cx="267" cy="58" rx="95" ry="22" fill="#16a34a"/>
+              <text x="380" y="62" font-size="12" font-weight="bold" fill="#15803d">Canopy (20–35m)</text>
+              <!-- Under-canopy -->
+              <rect x="400" y="95" width="10" height="50" fill="#451a03"/>
+              <ellipse cx="405" cy="98" rx="45" ry="14" fill="#22c55e"/>
+              <text x="460" y="102" font-size="12" font-weight="bold" fill="#166534">Under-canopy</text>
+              <text x="20" y="166" font-size="12" font-weight="bold" fill="#fef3c7">Forest Floor (Dark, thin soil, fast decomposition)</text>
+            </svg>
+          </div>
+        `,
+        cards: [
+          {
+            title: "Rainforest Adaptations",
+            color: "border-lime-500",
+            body: "<strong>Drip tips</strong> let heavy rain slide off leaves. <strong>Buttress roots</strong> stabilise tall trees in shallow, leached soil."
+          },
+          {
+            title: "Hot Desert Adaptations",
+            color: "border-amber-500",
+            body: "Cacti have <strong>spikes</strong> (reduce water loss & deter predators), <strong>waxy skin</strong>, and long/shallow roots to grab rare rain."
+          },
+          {
+            title: "Deforestation Impacts",
+            color: "border-emerald-500",
+            body: "Causes soil erosion, loss of biodiversity, and adds CO₂ to the atmosphere. Driven by logging, cattle ranching, farming, and mining."
+          }
+        ],
+        examTip: "Always explain WHY an adaptation helps survival (e.g., 'drip tips prevent leaves from rotting in constant heavy rainfall')."
+      },
+
+      development: {
+        title: "Development & Industry",
+        subtitle: "Measuring wealth, employment sectors & TNCs",
+        accent: "bg-purple-600",
+        badge: "Human Geography • Unit 7",
+        summary: "Development is how rich, healthy, and educated a country's people are. We measure it with single stats like GDP per capita, or combined indices like the Human Development Index (HDI).",
+        mnemonic: {
+          title: "🧠 The 4 Employment Sectors",
+          text: "Primary = Pick it (farming/mining). Secondary = Make it (factories). Tertiary = Serve it (shops/teachers). Quaternary = Brain it (tech/R&D)."
+        },
+        diagram: `
+          <div class="bg-purple-50 dark:bg-slate-800 comic-border rounded-2xl p-4">
+            <div class="text-xs font-display font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-2">Diagram: How Employment Sectors Shift with Development</div>
+            <svg viewBox="0 0 600 160" class="w-full h-auto rounded-xl bg-white dark:bg-slate-900 border-2 border-slate-900">
+              <!-- Bars for LIC -->
+              <text x="65" y="24" font-size="12" font-weight="bold" fill="#475569">Low Income (LIC)</text>
+              <rect x="40" y="38" width="120" height="22" rx="4" fill="#16a34a"/>
+              <text x="168" y="54" font-size="11" font-weight="bold">Primary (High)</text>
+              <rect x="40" y="68" width="40" height="22" rx="4" fill="#f59e0b"/>
+              <text x="88" y="84" font-size="11" font-weight="bold">Secondary</text>
+              <rect x="40" y="98" width="35" height="22" rx="4" fill="#7c3aed"/>
+              <text x="83" y="114" font-size="11" font-weight="bold">Tertiary</text>
+              <!-- Bars for HIC -->
+              <text x="365" y="24" font-size="12" font-weight="bold" fill="#475569">High Income (HIC)</text>
+              <rect x="340" y="38" width="15" height="22" rx="4" fill="#16a34a"/>
+              <text x="363" y="54" font-size="11" font-weight="bold">Primary (Low)</text>
+              <rect x="340" y="68" width="45" height="22" rx="4" fill="#f59e0b"/>
+              <text x="393" y="84" font-size="11" font-weight="bold">Secondary</text>
+              <rect x="340" y="98" width="145" height="22" rx="4" fill="#7c3aed"/>
+              <text x="493" y="114" font-size="11" font-weight="bold">Tertiary (High)</text>
+            </svg>
+          </div>
+        `,
+        cards: [
+          {
+            title: "HDI (Human Development Index)",
+            color: "border-purple-500",
+            body: "Combines <strong>3 factors</strong> (score 0 to 1): Life expectancy, Mean years of schooling, and GNI per capita."
+          },
+          {
+            title: "TNCs (Global Companies)",
+            color: "border-indigo-500",
+            body: "Companies operating in multiple countries (e.g., Apple, Nike). <strong>Pros:</strong> jobs & infrastructure. <strong>Cons:</strong> low wages & profits sent abroad."
+          },
+          {
+            title: "Globalisation",
+            color: "border-fuchsia-500",
+            body: "The world becoming more connected via trade, container shipping, internet, and multinational companies."
+          }
+        ],
+        examTip: "Always remember why HDI is better than GDP alone: GDP only measures money, whereas HDI also includes health and education!"
+      },
+
+      tourism: {
+        title: "Tourism & Energy",
+        subtitle: "Tourist Area Life Cycle, ecotourism & renewables",
+        accent: "bg-amber-600",
+        badge: "Human Geography • Unit 8",
+        summary: "Tourism is one of the world's biggest industries — bringing cash and jobs, but risking damage to local culture and nature. Meanwhile, countries must balance energy demand between fossil fuels and renewables.",
+        mnemonic: {
+          title: "🧠 Renewable Energy Squad",
+          text: "Solar, Wind, Hydroelectric (HEP), Geothermal, Tidal & Biomass — they won't run out and emit little/no CO₂ during use!"
+        },
+        diagram: `
+          <div class="bg-amber-50 dark:bg-slate-800 comic-border rounded-2xl p-4">
+            <div class="text-xs font-display font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-2">Diagram: Butler's Tourist Area Life Cycle (Simplified)</div>
+            <svg viewBox="0 0 600 160" class="w-full h-auto rounded-xl bg-white dark:bg-slate-900 border-2 border-slate-900">
+              <line x1="40" y1="20" x2="40" y2="135" stroke="#0f172a" stroke-width="2"/>
+              <line x1="40" y1="135" x2="560" y2="135" stroke="#0f172a" stroke-width="2"/>
+              <!-- S-Curve -->
+              <path d="M 45 128 C 120 125, 180 100, 260 55 C 320 25, 390 25, 440 35" stroke="#d97706" stroke-width="4" fill="none"/>
+              <!-- Rejuvenation & Decline branches -->
+              <path d="M 440 35 C 480 28, 520 18, 555 15" stroke="#16a34a" stroke-width="3" stroke-dasharray="6,3" fill="none"/>
+              <path d="M 440 35 C 480 48, 520 75, 555 95" stroke="#dc2626" stroke-width="3" stroke-dasharray="6,3" fill="none"/>
+              <text x="55" y="150" font-size="10" font-weight="bold">Exploration</text>
+              <text x="155" y="150" font-size="10" font-weight="bold">Development</text>
+              <text x="295" y="150" font-size="10" font-weight="bold">Consolidation</text>
+              <text x="410" y="150" font-size="10" font-weight="bold">Stagnation</text>
+              <text x="470" y="20" font-size="10" font-weight="bold" fill="#16a34a">Rejuvenation ↗</text>
+              <text x="480" y="88" font-size="10" font-weight="bold" fill="#dc2626">Decline ↘</text>
+            </svg>
+          </div>
+        `,
+        cards: [
+          {
+            title: "Ecotourism",
+            color: "border-emerald-500",
+            body: "Small-scale, sustainable tourism that protects the environment, uses local guides, and keeps profits inside the local community."
+          },
+          {
+            title: "Non-Renewable Energy",
+            color: "border-amber-500",
+            body: "Coal, oil, and natural gas. High energy output and reliable, <strong>but</strong> finite and release greenhouse gases (climate change)."
+          },
+          {
+            title: "Nuclear Power",
+            color: "border-orange-500",
+            body: "Produces huge electricity with zero CO₂ emissions — <strong>but</strong> radioactive waste is expensive and dangerous to store."
+          }
+        ],
+        examTip: "In 'evaluate' questions on tourism or energy, ALWAYS include both advantages AND disadvantages before giving a short conclusion!"
+      },
+
+      fieldwork: {
+        title: "Fieldwork Skills",
+        subtitle: "Sampling, risk assessments & real-world investigation",
+        accent: "bg-rose-600",
+        badge: "Practical Skills • Unit 9",
+        summary: "Fieldwork tests your real-world geography skills: setting a hypothesis, collecting primary data safely, presenting it on graphs, and spotting limitations in your method.",
+        mnemonic: {
+          title: "🧠 The 3 Sampling Methods",
+          text: "Random = blind luck (fair, no bias). Systematic = regular intervals (e.g. every 5 metres). Stratified = proportional groups (e.g. by age or zone)."
+        },
+        diagram: `
+          <div class="bg-rose-50 dark:bg-slate-800 comic-border rounded-2xl p-4">
+            <div class="text-xs font-display font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-2">Diagram: The 5-Step Fieldwork Enquiry</div>
+            <svg viewBox="0 0 600 100" class="w-full h-auto rounded-xl bg-white dark:bg-slate-900 border-2 border-slate-900">
+              <rect x="15" y="25" width="98" height="50" rx="10" fill="#ffe033" stroke="#0f172a" stroke-width="2"/>
+              <text x="64" y="54" text-anchor="middle" font-size="11" font-weight="bold">1. Hypothesis</text>
+              <rect x="133" y="25" width="98" height="50" rx="10" fill="#bae6fd" stroke="#0f172a" stroke-width="2"/>
+              <text x="182" y="54" text-anchor="middle" font-size="11" font-weight="bold">2. Collect Data</text>
+              <rect x="251" y="25" width="98" height="50" rx="10" fill="#bbf7d0" stroke="#0f172a" stroke-width="2"/>
+              <text x="300" y="54" text-anchor="middle" font-size="11" font-weight="bold">3. Present</text>
+              <rect x="369" y="25" width="98" height="50" rx="10" fill="#ddd6fe" stroke="#0f172a" stroke-width="2"/>
+              <text x="418" y="54" text-anchor="middle" font-size="11" font-weight="bold">4. Analyse</text>
+              <rect x="487" y="25" width="98" height="50" rx="10" fill="#fecdd3" stroke="#0f172a" stroke-width="2"/>
+              <text x="536" y="54" text-anchor="middle" font-size="11" font-weight="bold">5. Evaluate</text>
+            </svg>
+          </div>
+        `,
+        cards: [
+          {
+            title: "Primary vs Secondary Data",
+            color: "border-rose-500",
+            body: "<strong>Primary:</strong> data you collect yourself (counts, surveys, river depth). <strong>Secondary:</strong> existing data (maps, census, internet stats)."
+          },
+          {
+            title: "Risk Assessment",
+            color: "border-pink-500",
+            body: "Always pair a hazard with a precaution: e.g., 'Slippery rocks in river → wear sturdy boots & work in pairs'."
+          },
+          {
+            title: "How to Improve Accuracy",
+            color: "border-red-500",
+            body: "Collect a <strong>larger sample size</strong>, repeat on different days/times, and use calibrated digital equipment to reduce human error."
+          }
+        ],
+        examTip: "Never say 'my fieldwork was accurate' without saying HOW — e.g. 'take 3 readings and calculate a mean to eliminate anomalies'."
+      }
+    };
+
+    const quizQuestions = [
+      {
+        topic: "tectonics",
+        topicLabel: "Plate Tectonics",
+        question: "At a destructive plate boundary, which plate sinks into the mantle?",
+        options: [
+          "The lighter continental plate",
+          "The denser oceanic plate",
+          "Both plates float upward equally",
+          "Neither — they just bounce off"
+        ],
+        answer: 1,
+        explanation: "Spot on! Oceanic crust is thinner but much denser, so it subducts beneath the less dense continental plate."
+      },
+      {
+        topic: "tectonics",
+        topicLabel: "Plate Tectonics",
+        question: "Which plate boundary is famous for earthquakes but NO volcanoes?",
+        options: [
+          "Constructive",
+          "Destructive",
+          "Conservative",
+          "Subductive"
+        ],
+        answer: 2,
+        explanation: "At a conservative boundary (like the San Andreas Fault), plates slide past each other. Friction causes quakes, but no magma rises!"
+      },
+      {
+        topic: "rivers",
+        topicLabel: "Rivers & Erosion",
+        question: "Which type of erosion involves pebbles smashing into each other and becoming smaller and rounder?",
+        options: [
+          "Hydraulic action",
+          "Abrasion",
+          "Attrition",
+          "Solution"
+        ],
+        answer: 2,
+        explanation: "Attrition = rocks hitting rocks! Think of 'a-ttrition' like pebbles bashing together on a road trip."
+      },
+      {
+        topic: "rivers",
+        topicLabel: "Rivers & Erosion",
+        question: "On the OUTSIDE bend of a meander, what happens?",
+        options: [
+          "Water flows slowly and deposits sand",
+          "Water flows fast and erodes a river cliff",
+          "The river freezes solid",
+          "A delta forms immediately"
+        ],
+        answer: 1,
+        explanation: "Fast flow on the outside bend has high energy, eroding the bank to create a steep river cliff!"
+      },
+      {
+        topic: "population",
+        topicLabel: "Population & Cities",
+        question: "Why does the population grow rapidly in Stage 2 of the Demographic Transition Model?",
+        options: [
+          "Birth rates suddenly skyrocket to 100%",
+          "Death rates fall rapidly while birth rates stay high",
+          "Everyone moves into the ocean",
+          "Birth rates fall faster than death rates"
+        ],
+        answer: 1,
+        explanation: "Better healthcare, clean water, and sanitation slash the death rate, while birth rates remain high for cultural/economic reasons."
+      },
+      {
+        topic: "population",
+        topicLabel: "Population & Cities",
+        question: "Which of the following is a 'PULL' factor for migration?",
+        options: [
+          "War and conflict",
+          "Severe drought and famine",
+          "Better-paid jobs and good schools",
+          "Natural disasters"
+        ],
+        answer: 2,
+        explanation: "Pull factors are positive attractions that pull migrants toward a new city or country!"
+      },
+      {
+        topic: "coasts",
+        topicLabel: "Coasts",
+        question: "What is the correct order of coastal landform erosion on a headland?",
+        options: [
+          "Stack → Arch → Cave → Stump",
+          "Cave → Arch → Stack → Stump",
+          "Arch → Cave → Stump → Stack",
+          "Stump → Stack → Arch → Cave"
+        ],
+        answer: 1,
+        explanation: "Waves erode a crack into a Cave, cut through to form an Arch, the roof collapses leaving a Stack, which shrinks into a Stump!"
+      },
+      {
+        topic: "weather",
+        topicLabel: "Weather & Climate",
+        question: "Which instrument is used to measure wind speed?",
+        options: [
+          "Barometer",
+          "Hygrometer",
+          "Anemometer",
+          "Rain gauge"
+        ],
+        answer: 2,
+        explanation: "An anemometer has spinning cups that measure wind speed (usually in km/h or knots)."
+      },
+      {
+        topic: "ecosystems",
+        topicLabel: "Ecosystems",
+        question: "Why do tropical rainforest leaves often have 'drip tips'?",
+        options: [
+          "To trap as much water as possible",
+          "To shed heavy rainfall quickly and prevent rotting",
+          "To scare away hungry insects",
+          "To absorb heat from the sun"
+        ],
+        answer: 1,
+        explanation: "Drip tips let constant heavy rainwater slide straight off so fungi and rot don't damage the leaf!"
+      },
+      {
+        topic: "development",
+        topicLabel: "Development & Industry",
+        question: "A software engineer designing AI apps works in which employment sector?",
+        options: [
+          "Primary",
+          "Secondary",
+          "Tertiary",
+          "Quaternary"
+        ],
+        answer: 3,
+        explanation: "Quaternary is the knowledge/research & development (R&D) sector — high-tech brains!"
+      },
+      {
+        topic: "tourism",
+        topicLabel: "Tourism & Energy",
+        question: "Which of the following is a key feature of ecotourism?",
+        options: [
+          "Building huge concrete resorts on coral reefs",
+          "Small-scale, sustainable trips that benefit local communities",
+          "Importing all food and staff from abroad",
+          "Ignoring wildlife protection laws"
+        ],
+        answer: 1,
+        explanation: "Ecotourism protects nature and keeps money circulating inside the local economy."
+      },
+      {
+        topic: "fieldwork",
+        topicLabel: "Fieldwork Skills",
+        question: "Measuring pebble size every 2 metres along a beach is an example of which sampling method?",
+        options: [
+          "Random sampling",
+          "Systematic sampling",
+          "Guesswork sampling",
+          "Secondary sampling"
+        ],
+        answer: 1,
+        explanation: "Systematic sampling uses regular, equal intervals (like every 2 metres)."
+      }
+    ];
+
+    const flashcards = [
+      { category: "Rivers", term: "Hydraulic Action", def: "The sheer force of water slamming into cracks in the river bank, trapping air and blasting the rock apart." },
+      { category: "Tectonics", term: "Subduction", def: "When the denser oceanic plate sinks beneath the lighter continental plate at a destructive boundary." },
+      { category: "Population", term: "Natural Increase", def: "When a country's birth rate is higher than its death rate (Birth Rate − Death Rate)." },
+      { category: "Coasts", term: "Longshore Drift", def: "The zig-zag movement of sand along a coastline caused by angled swash and straight-down backwash." },
+      { category: "Weather", term: "Stevenson Screen", def: "A white, slatted wooden box raised off the ground to accurately shelter weather thermometers." },
+      { category: "Ecosystems", term: "Buttress Roots", def: "Huge, wide tree roots in rainforests that anchor tall trees in very shallow soil." },
+      { category: "Development", term: "HDI", def: "Human Development Index (0–1): combines life expectancy, schooling, and GNI per capita." },
+      { category: "Tourism", term: "Ecotourism", def: "Sustainable, small-scale tourism focused on conservation and benefiting local people." },
+      { category: "Fieldwork", term: "Systematic Sampling", def: "Collecting data at regular, equal intervals (e.g., every 5 metres along a transect)." }
+    ];
+
+    const mockQuestions = [
+      {
+        id: "m1",
+        topic: "Plate Tectonics",
+        marks: 4,
+        command: "Explain",
+        question: "Explain why earthquakes occur at conservative plate boundaries. [4 marks]",
+        tip: "Command word 'EXPLAIN' means give reasons — use words like 'because', 'therefore', and 'causing'.",
+        markScheme: [
+          "1 mark: Plates slide sideways past each other (e.g., San Andreas Fault).",
+          "1 mark: Their jagged edges catch/lock together, creating friction.",
+          "1 mark: Pressure/tension builds up over time.",
+          "1 mark: Eventually the rocks snap/slip, releasing energy as seismic waves (an earthquake)."
+        ]
+      },
+      {
+        id: "m2",
+        topic: "Rivers & Erosion",
+        marks: 4,
+        command: "Describe",
+        question: "Describe how a meander develops over time into an oxbow lake. [4 marks]",
+        tip: "Step-by-step sequence! Mention BOTH erosion on the outside and deposition on the inside.",
+        markScheme: [
+          "1 mark: Fast flow on the outside bend causes erosion (hydraulic action/abrasion), making the neck narrower.",
+          "1 mark: Slow flow on the inside bend causes deposition.",
+          "1 mark: During a flood, the river cuts straight through the narrow neck.",
+          "1 mark: Deposition seals off the old bend, leaving an isolated oxbow lake."
+        ]
+      },
+      {
+        id: "m3",
+        topic: "Population & Cities",
+        marks: 5,
+        command: "Suggest",
+        question: "Suggest reasons why rapid urbanisation can create challenges for a city in a developing country. [5 marks]",
+        tip: "Give distinct points and develop each one slightly (Point → Explanation).",
+        markScheme: [
+          "1–2 marks: Housing shortages lead to informal/squatter settlements (slums) with poor sanitation.",
+          "1 mark: Overcrowding puts pressure on healthcare and schools.",
+          "1 mark: Traffic congestion increases air pollution and delays.",
+          "1 mark: Insufficient clean water/waste collection spreads disease."
+        ]
+      },
+      {
+        id: "m4",
+        topic: "Plate Tectonics (Case Study)",
+        marks: 7,
+        command: "For a named example",
+        question: "For a named volcanic eruption you have studied, describe its impacts on people and the environment. [7 marks]",
+        tip: "Always name your case study (e.g., Mt. Etna, Eyjafjallajökull, or Mount St. Helens) and include at least 2 specific stats for top-band marks!",
+        markScheme: [
+          "Level 1 (1–3 marks): Simple statements (e.g., 'people died', 'houses were destroyed') without a named example or stats.",
+          "Level 2 (4–5 marks): Named example with developed impacts on both people and the environment.",
+          "Level 3 (6–7 marks): Named example with specific place details/figures (e.g., ash cloud grounded 100,000+ flights, lahars destroyed bridges, fertile soil formed later)."
+        ]
+      }
+    ];
+
+    // ---------- STATE ----------
+    let xp = 0;
+    let currentJokeIndex = 0;
+    let currentTopicId = 'tectonics';
+    let currentQuizTopic = 'all';
+    let activeQuizQuestions = [];
+    let currentQuestionIdx = 0;
+    let quizScore = 0;
+    let currentCardIdx = 0;
+
+    // ---------- NAVIGATION & THEME ----------
+    function switchView(viewName) {
+      ['dashboard', 'topic', 'quiz', 'flashcards', 'mock-exam'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.add('hidden');
+      });
+      document.getElementById(`view-${viewName}`).classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleDarkMode() {
+      const html = document.documentElement;
+      html.classList.toggle('dark');
+      const icon = document.getElementById('theme-icon');
+      icon.textContent = html.classList.contains('dark') ? '☀️' : '🌙';
+    }
+
+    function showToast(text, icon = '✨') {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-text').textContent = text;
+      document.getElementById('toast-icon').textContent = icon;
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 2600);
+    }
+
+    function addXP(amount) {
+      xp += amount;
+      document.getElementById('xp-display').textContent = xp;
+      const pct = Math.min(100, 10 + Math.round((xp / 200) * 90));
+      document.getElementById('progress-bar').style.width = `${pct}%`;
+      if (xp >= 100) {
+        document.getElementById('progress-label').textContent = "Geography Legend status unlocked! Keep exploring!";
+      }
+    }
+
+    // ---------- JOKES ----------
+    function revealJoke() {
+      document.getElementById('joke-punchline').classList.remove('hidden');
+      document.getElementById('reveal-joke-btn').classList.add('hidden');
+      addXP(5);
+      showToast("+5 XP for appreciating terrible puns!", "😂");
+    }
+
+    function nextJoke() {
+      currentJokeIndex = (currentJokeIndex + 1) % jokes.length;
+      document.getElementById('joke-setup').textContent = jokes[currentJokeIndex].setup;
+      document.getElementById('joke-punchline').textContent = jokes[currentJokeIndex].punchline;
+      document.getElementById('joke-punchline').classList.add('hidden');
+      document.getElementById('reveal-joke-btn').classList.remove('hidden');
+    }
+
+    // ---------- TOPIC VIEW ----------
+    function openTopic(topicId) {
+      currentTopicId = topicId;
+      const data = topicsData[topicId];
+      const container = document.getElementById('topic-content');
+
+      container.innerHTML = `
+        <div class="${data.accent} text-white comic-border rounded-3xl p-6 sm:p-8 shadow-comic">
+          <span class="inline-block bg-white text-slate-900 font-bold text-xs px-3 py-1 rounded-full comic-border mb-3">${data.badge}</span>
+          <h1 class="text-3xl sm:text-4xl font-display font-bold mb-2">${data.title}</h1>
+          <p class="text-white/90 text-base sm:text-lg max-w-2xl">${data.subtitle}</p>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 comic-border rounded-2xl p-5 shadow-comic">
+          <h2 class="font-display font-bold text-xl mb-2">The Big Picture</h2>
+          <p class="text-slate-700 dark:text-slate-300 leading-relaxed">${data.summary}</p>
+        </div>
+
+        ${data.diagram}
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          ${data.cards.map(c => `
+            <div class="bg-white dark:bg-slate-900 comic-border border-t-8 ${c.color} rounded-2xl p-5 shadow-comic">
+              <h3 class="font-display font-bold text-lg mb-2">${c.title}</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${c.body}</p>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-purple-100 dark:bg-purple-950/60 comic-border rounded-2xl p-5 shadow-comic">
+            <h3 class="font-display font-bold text-purple-900 dark:text-purple-200 mb-1">${data.mnemonic.title}</h3>
+            <p class="text-sm text-purple-900/90 dark:text-purple-100 font-medium">${data.mnemonic.text}</p>
+          </div>
+          <div class="bg-yellow-100 dark:bg-yellow-950/60 comic-border rounded-2xl p-5 shadow-comic">
+            <h3 class="font-display font-bold text-amber-900 dark:text-yellow-200 mb-1">⚠️ Pro Tip</h3>
+            <p class="text-sm text-amber-900/90 dark:text-yellow-100 font-medium">${data.examTip}</p>
+          </div>
+        </div>
+      `;
+
+      addXP(10);
+      showToast("+10 XP for reading the guide!", "📖");
+      switchView('topic');
+    }
+
+    // ---------- QUIZ LOGIC ----------
+    function startQuiz(topicFilter) {
+      currentQuizTopic = topicFilter;
+      activeQuizQuestions = topicFilter === 'all'
+        ? [...quizQuestions]
+        : quizQuestions.filter(q => q.topic === topicFilter);
+
+      // Shuffle slightly
+      activeQuizQuestions.sort(() => Math.random() - 0.5);
+      currentQuestionIdx = 0;
+      quizScore = 0;
+
+      document.getElementById('quiz-card').classList.remove('hidden');
+      document.getElementById('quiz-results').classList.add('hidden');
+      switchView('quiz');
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const q = activeQuizQuestions[currentQuestionIdx];
+      document.getElementById('quiz-q-num').textContent = currentQuestionIdx + 1;
+      document.getElementById('quiz-q-total').textContent = activeQuizQuestions.length;
+      document.getElementById('quiz-topic-badge').textContent = q.topicLabel;
+      document.getElementById('quiz-question').textContent = q.question;
+
+      const optionsDiv = document.getElementById('quiz-options');
+      optionsDiv.innerHTML = '';
+
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = "btn-pop text-left w-full bg-slate-50 dark:bg-slate-800 hover:bg-amber-100 dark:hover:bg-slate-700 comic-border rounded-2xl p-4 font-semibold shadow-comic-sm transition-colors";
+        btn.textContent = opt;
+        btn.onclick = () => selectAnswer(idx, btn);
+        optionsDiv.appendChild(btn);
+      });
+
+      document.getElementById('quiz-feedback').classList.add('hidden');
+      document.getElementById('quiz-next-btn').classList.add('hidden');
+    }
+
+    function selectAnswer(selectedIdx, btnElement) {
+      const q = activeQuizQuestions[currentQuestionIdx];
+      const allBtns = document.getElementById('quiz-options').querySelectorAll('button');
+      allBtns.forEach(b => b.disabled = true);
+
+      const feedback = document.getElementById('quiz-feedback');
+      const feedbackTitle = document.getElementById('feedback-title');
+      const feedbackText = document.getElementById('feedback-text');
+
+      if (selectedIdx === q.answer) {
+        quizScore++;
+        addXP(20);
+        btnElement.className = "text-left w-full bg-emerald-200 dark:bg-emerald-900 text-emerald-950 dark:text-emerald-50 comic-border rounded-2xl p-4 font-bold";
+        feedback.className = "rounded-2xl p-4 comic-border bg-emerald-100 dark:bg-emerald-950/70 text-emerald-950 dark:text-emerald-100";
+        feedbackTitle.textContent = "✅ Nailed it! (+20 XP)";
+      } else {
+        btnElement.className = "text-left w-full bg-rose-200 dark:bg-rose-900 text-rose-950 dark:text-rose-50 comic-border rounded-2xl p-4 font-bold";
+        allBtns[q.answer].className = "text-left w-full bg-emerald-200 dark:bg-emerald-900 text-emerald-950 dark:text-emerald-50 comic-border rounded-2xl p-4 font-bold";
+        feedback.className = "rounded-2xl p-4 comic-border bg-rose-100 dark:bg-rose-950/70 text-rose-950 dark:text-rose-100";
+        feedbackTitle.textContent = "❌ Oops! Not quite.";
+      }
+
+      feedbackText.textContent = q.explanation;
+      feedback.classList.remove('hidden');
+      document.getElementById('quiz-next-btn').classList.remove('hidden');
+      document.getElementById('quiz-next-btn').textContent =
+        currentQuestionIdx === activeQuizQuestions.length - 1 ? "See Results →" : "Next Question →";
+    }
+
+    function nextQuestion() {
+      currentQuestionIdx++;
+      if (currentQuestionIdx < activeQuizQuestions.length) {
+        renderQuestion();
+      } else {
+        showQuizResults();
+      }
+    }
+
+    function showQuizResults() {
+      document.getElementById('quiz-card').classList.add('hidden');
+      document.getElementById('quiz-results').classList.remove('hidden');
+      document.getElementById('results-score').textContent = quizScore;
+      document.getElementById('results-total').textContent = activeQuizQuestions.length;
+
+      const ratio = quizScore / activeQuizQuestions.length;
+      let comment = "Nice effort! Give the visual guide another skim and smash it next time.";
+      let emoji = "📚";
+      if (ratio === 1) {
+        comment = "100%! Absolute Geography superstar. You crushed every single question.";
+        emoji = "🏆";
+      } else if (ratio >= 0.7) {
+        comment = "Brilliant score! You really know how our planet works.";
+        emoji = "🎉";
+      }
+      document.getElementById('results-emoji').textContent = emoji;
+      document.getElementById('results-comment').textContent = comment;
+    }
+
+    // ---------- FLASHCARDS ----------
+    function renderCard() {
+      const c = flashcards[currentCardIdx];
+      document.getElementById('fc-category').textContent = c.category;
+      document.getElementById('fc-term').textContent = c.term;
+      document.getElementById('fc-def').textContent = c.def;
+      document.getElementById('fc-counter').textContent = `${currentCardIdx + 1} / ${flashcards.length}`;
+      document.getElementById('flashcard-el').classList.remove('flipped');
+    }
+
+    function flipCard() {
+      document.getElementById('flashcard-el').classList.toggle('flipped');
+    }
+
+    function nextCard() {
+      currentCardIdx = (currentCardIdx + 1) % flashcards.length;
+      renderCard();
+    }
+
+    function prevCard() {
+      currentCardIdx = (currentCardIdx - 1 + flashcards.length) % flashcards.length;
+      renderCard();
+    }
+
+    // ---------- MOCK EXAM ----------
+    function renderMockExam() {
+      const container = document.getElementById('mock-exam-container');
+      container.innerHTML = mockQuestions.map((q, idx) => `
+        <div class="bg-white dark:bg-slate-900 comic-border rounded-3xl p-6 shadow-comic space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="bg-indigo-100 dark:bg-indigo-900 text-indigo-800 dark:text-indigo-200 text-xs font-bold px-3 py-1 rounded-full">${q.topic}</span>
+            <span class="bg-amber-200 text-amber-950 text-xs font-bold px-3 py-1 rounded-full comic-border">${q.marks} Marks</span>
+          </div>
+          <h3 class="text-xl font-display font-bold leading-snug">${idx + 1}. ${q.question}</h3>
+          <div class="bg-sky-50 dark:bg-sky-950/40 rounded-xl p-3 text-xs font-semibold text-sky-900 dark:text-sky-200 border border-sky-200 dark:border-sky-800">
+            💡 Quick Tip: ${q.tip}
+          </div>
+          <textarea rows="4" placeholder="Write your answer here..." class="w-full rounded-2xl p-4 bg-slate-50 dark:bg-slate-800 comic-border text-sm focus:outline-none focus:ring-2 focus:ring-cgpBlue"></textarea>
+          <div class="flex flex-wrap items-center gap-3">
+            <button onclick="toggleMarkScheme('${q.id}')" class="btn-pop bg-cgpTeal hover:bg-teal-600 text-white comic-border rounded-xl px-4 py-2 text-sm font-display font-bold shadow-comic-sm">
+              ✅ Show / Hide Answer Guide
+            </button>
+          </div>
+          <div id="ms-${q.id}" class="hidden bg-emerald-50 dark:bg-emerald-950/50 comic-border rounded-2xl p-4 space-y-1.5">
+            <div class="font-display font-bold text-emerald-900 dark:text-emerald-200 text-sm mb-2">Key Points to Include:</div>
+            <ul class="list-disc pl-5 text-sm text-emerald-950 dark:text-emerald-100 space-y-1">
+              ${q.markScheme.map(point => `<li>${point}</li>`).join('')}
+            </ul>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleMarkScheme(id) {
+      const el = document.getElementById(`ms-${id}`);
+      const wasHidden = el.classList.contains('hidden');
+      el.classList.toggle('hidden');
+      if (wasHidden) {
+        addXP(15);
+        showToast("+15 XP for self-marking!", "📝");
+      }
+    }
+
+    // Initialize first flashcard & mock exam on load
+    window.onload = function () {
+      renderCard();
+      renderMockExam();
+    };
+  </script>
+</body>
+</html>
